@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export type LancamentoProps = {
   descricao: string;
   valorEmCentavos: number;
@@ -45,6 +47,8 @@ export function ListaLancamentos({
             valorEmCentavos={lancamento.valorEmCentavos}
             tipo={lancamento.tipo}
           />
+          <Link href={`/lancamentos/${lancamento.id}`}>Ver detalhes</Link>
+
           <button onClick={() => deletarLancamento(lancamento.id)}>
             Deletar lancamento
           </button>
