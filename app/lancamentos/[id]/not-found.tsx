@@ -1,8 +1,10 @@
+import { Titulo } from "../../components/titulos";
+
 export default function LancamentoNaoEncontrado() {
   return (
-    <main>
-      <h1>Lançamento não encontrado</h1>
+    <div>
+      <Titulo name={"Lançamento não encontrado"} />
       <p>Não foi possível encontrar o lançamento solicitado.</p>
-    </main>
+    </div>
   );
 }

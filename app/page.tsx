@@ -1,9 +1,11 @@
 "use client";
 
+import { Titulo } from "./components/titulos";
+
 export default function Dashboard() {
   return (
-    <main>
-      <h1>Gestão Financeira Pessoal</h1>
-    </main>
+    <div>
+      <Titulo name={"Gestão Financeira Pessoal"} />
+    </div>
   );
 }

@@ -1,3 +1,5 @@
+import { Titulo } from "../../components/titulos";
+
 import { notFound } from "next/navigation";
 
 export default async function DetalhesLancamento({
@@ -14,9 +16,9 @@ export default async function DetalhesLancamento({
   }
 
   return (
-    <main>
-      <h1>Detalhes do lançamento</h1>
+    <div>
+      <Titulo name={"Detalhes do lançamento"} />
       <p>ID recebido: {id}</p>
-    </main>
+    </div>
   );
 }

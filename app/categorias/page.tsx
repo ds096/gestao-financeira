@@ -1,7 +1,9 @@
+import { Titulo } from "../components/titulos";
+
 export default function Categorias() {
   return (
-    <main>
-      <h1>Pagina de categorias em construçã</h1>
-    </main>
+    <div>
+      <Titulo name={"Pagina de categorias em construçã"} />
+    </div>
   );
 }

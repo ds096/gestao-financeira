@@ -24,9 +24,9 @@ export function Lancamento({
   });
 
   return (
-    <h1>
+    <h2>
       <strong>{descricao}</strong> — {tipo} — {valorFormatado}
-    </h1>
+    </h2>
   );
 }
 
