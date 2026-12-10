@@ -35,13 +35,20 @@ export function ListaLancamentos({
   deletarLancamento,
 }: ListaLancamentosProps) {
   if (lancamentos.length === 0) {
-    return <p>Nenhum lançamento encontrado.</p>;
+    return (
+      <p className="rounded-md border border-slate-200 p-4 text-slate-600">
+        Nenhum lançamento encontrado para este filtro.
+      </p>
+    );
   }
 
   return (
-    <ul>
+    <ul className="space-y-3">
       {lancamentos.map((lancamento) => (
-        <li key={lancamento.id}>
+        <li
+          key={lancamento.id}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 p-4"
+        >
           <Lancamento
             descricao={lancamento.descricao}
             valorEmCentavos={lancamento.valorEmCentavos}
@@ -49,8 +56,12 @@ export function ListaLancamentos({
           />
           <Link href={`/lancamentos/${lancamento.id}`}>Ver detalhes</Link>
 
-          <button onClick={() => deletarLancamento(lancamento.id)}>
-            Deletar lancamento
+          <button
+            onClick={() => deletarLancamento(lancamento.id)}
+            aria-label={`Excluir lançamento ${lancamento.descricao}`}
+            className="rounded-md border border-red-700 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          >
+            Excluir
           </button>
         </li>
       ))}

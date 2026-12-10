@@ -71,11 +71,11 @@ export default function Lancamentos() {
   }
 
   function deletarLancamento(id: number) {
-    console.log("Lancamento deletado: " + id);
     const novaLista = lancamentos.filter((lancamento) => {
       return lancamento.id !== id;
     });
     setLancamentos(novaLista);
+    descricaoRef.current?.focus();
   }
 
   return (
