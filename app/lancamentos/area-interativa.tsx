@@ -1,0 +1,124 @@
+"use client";
+import { useState, useRef } from "react";
+import { BotaoDeFiltro, Botao } from "../components/botao";
+import { ListaLancamentos, LancamentoProps } from "../components/lancamentos";
+
+export type ListaDeLancamentos = {
+  lancamento: (LancamentoProps & {
+    id: number;
+  })[];
+};
+
+export default function Lancamentos({
+  lancamentosIniciais,
+}: ListaDeLancamentos) {
+  const descricaoRef = useRef<HTMLInputElement>(null);
+  const [descricao, setDescricao] = useState("");
+  const [filtro, setFiltro] = useState<"todos" | "receita" | "despesa">(
+    "todos",
+  );
+
+  const [lancamentos, setLancamentos] =
+    useState<ListaDeLancamentos[]>(lancamentosIniciais);
+
+  const lancamentosFiltrados = lancamentos.filter((lancamento) => {
+    return filtro === "todos" || lancamento.tipo === filtro;
+  });
+
+  const totalFiltradoEmCentavos = lancamentosFiltrados.reduce(
+    (total, lancamento) => total + lancamento.valorEmCentavos,
+    0,
+  );
+
+  const totalFormatado = (totalFiltradoEmCentavos / 100).toLocaleString(
+    "pt-BR",
+    {
+      style: "currency",
+      currency: "BRL",
+    },
+  );
+
+  function adicionarLancamento() {
+    const descricaoLimpa = descricao.trim();
+    if (!descricaoLimpa) {
+      return;
+    }
+    const novoLancamento = {
+      id: Date.now(),
+      descricao: descricaoLimpa,
+      valorEmCentavos: 5000,
+      tipo: "despesa" as const,
+    };
+
+    setLancamentos((anteriores) => [...anteriores, novoLancamento]);
+    setDescricao("");
+    descricaoRef.current?.focus();
+  }
+
+  function deletarLancamento(id: number) {
+    const novaLista = lancamentos.filter((lancamento) => {
+      return lancamento.id !== id;
+    });
+    setLancamentos(novaLista);
+    descricaoRef.current?.focus();
+  }
+
+  return (
+    <div className="space-y-6">
+      <h2>Meus lançamentos</h2>
+
+      <form
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        onSubmit={(evento) => {
+          evento.preventDefault();
+          adicionarLancamento();
+        }}
+      >
+        <div className="flex flex-col gap-1">
+          <label htmlFor="descricao">Descrição do lançamento</label>
+          <input
+            ref={descricaoRef}
+            id="descricao"
+            type="text"
+            value={descricao}
+            onChange={(evento) => setDescricao(evento.target.value)}
+            className="rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          />
+        </div>
+        <Botao tipo="submit">Adicionar exemplo</Botao>
+        <button type="submit">Adicionar exemplo</button>
+      </form>
+
+      <div className="flex flex-wrap gap-3">
+        <BotaoDeFiltro
+          tipo="button"
+          ativo={filtro === "todos"}
+          onClick={() => setFiltro("todos")}
+        >
+          Todos
+        </BotaoDeFiltro>
+        <BotaoDeFiltro
+          tipo="button"
+          ativo={filtro === "receita"}
+          onClick={() => setFiltro("receita")}
+        >
+          Receita
+        </BotaoDeFiltro>
+        <BotaoDeFiltro
+          tipo="button"
+          ativo={filtro === "despesa"}
+          onClick={() => setFiltro("despesa")}
+        >
+          Despesas
+        </BotaoDeFiltro>
+      </div>
+
+      <p>Total dos lançamentos exibidos: {totalFormatado}</p>
+
+      <ListaLancamentos
+        lancamentos={lancamentosFiltrados}
+        deletarLancamento={deletarLancamento}
+      />
+    </div>
+  );
+}
