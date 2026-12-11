@@ -1,17 +1,16 @@
 "use client";
 import { useState, useRef } from "react";
 import { BotaoDeFiltro, Botao } from "../components/botao";
-import { ListaLancamentos, LancamentoProps } from "../components/lancamentos";
+import { ListaLancamentos } from "../components/lancamentos";
+import type { LancamentosComId } from "../components/lancamentos";
 
-export type ListaDeLancamentos = {
-  lancamento: (LancamentoProps & {
-    id: number;
-  })[];
+type AreaInterativaProps = {
+  lancamentosIniciais: LancamentosComId[];
 };
 
 export default function Lancamentos({
   lancamentosIniciais,
-}: ListaDeLancamentos) {
+}: AreaInterativaProps) {
   const descricaoRef = useRef<HTMLInputElement>(null);
   const [descricao, setDescricao] = useState("");
   const [filtro, setFiltro] = useState<"todos" | "receita" | "despesa">(
@@ -19,7 +18,7 @@ export default function Lancamentos({
   );
 
   const [lancamentos, setLancamentos] =
-    useState<ListaDeLancamentos[]>(lancamentosIniciais);
+    useState<LancamentosComId[]>(lancamentosIniciais);
 
   const lancamentosFiltrados = lancamentos.filter((lancamento) => {
     return filtro === "todos" || lancamento.tipo === filtro;

@@ -1,23 +1,19 @@
 import Link from "next/link";
 
-export type LancamentoProps = {
+export type Lancamento = {
   descricao: string;
   valorEmCentavos: number;
   tipo: "receita" | "despesa";
 };
 
+export type LancamentosComId = Lancamento & { id: number };
+
 export type ListaLancamentosProps = {
-  lancamentos: (LancamentoProps & {
-    id: number;
-  })[];
+  lancamentos: LancamentosComId[];
   deletarLancamento(id: number): void;
 };
 
-export function Lancamento({
-  descricao,
-  valorEmCentavos,
-  tipo,
-}: LancamentoProps) {
+export function Lancamento({ descricao, valorEmCentavos, tipo }: Lancamento) {
   const valorFormatado = (valorEmCentavos / 100).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
