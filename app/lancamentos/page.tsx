@@ -2,7 +2,7 @@ import { Titulo } from "../components/titulos";
 import type { LancamentosComId } from "../components/lancamentos";
 import AreaInterativaLancamentos from "./area-interativa";
 import { Suspense } from "react";
-import { BotãoTentarNovamente } from "../components/botao";
+import { BotaoTentarNovamente } from "../components/botao";
 
 // API para carregar documentos
 async function buscarLancamentos() {
@@ -25,10 +25,8 @@ async function ConteudoLancamentos() {
   } catch {
     return (
       <div>
-        <p>Não foi possível carregar os lançamentos.</p>;
-        <BotãoTentarNovamente tipo="button" onClick={() => buscarLancamentos}>
-          Tentar novamente
-        </BotãoTentarNovamente>
+        <p>Não foi possível carregar os lançamentos.</p>
+        <BotaoTentarNovamente />
       </div>
     );
   }

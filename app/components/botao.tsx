@@ -1,18 +1,24 @@
 "use client";
 
 import { ReactNode } from "react";
+import { useRouter } from "next/navigation";
 
 export type BotaoProps = {
   children: ReactNode;
-  tipo: "submit" | "reset" | "button" | undefined;
-  ativo?: boolean;
+  tipo: "submit" | "reset" | "button";
   onClick?: () => void;
 };
 
-export function Botao({ children, tipo }: BotaoProps) {
+export type BotaoDeFiltroProps = BotaoProps & {
+  ativo: boolean;
+  onClick: () => void;
+};
+
+export function Botao({ children, tipo, onClick }: BotaoProps) {
   return (
     <button
       type={tipo}
+      onClick={onClick}
       className="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
     >
       {children}
@@ -20,15 +26,17 @@ export function Botao({ children, tipo }: BotaoProps) {
   );
 }
 
-export function BotãoTentarNovamente({ children, tipo, onClick }: BotaoProps) {
+export function BotaoTentarNovamente() {
+  const router = useRouter();
+
   return (
-    <button type={tipo} onClick={onClick}>
-      {children}
+    <button type="button" onClick={() => router.refresh()}>
+      Tentar novamente
     </button>
   );
 }
 
-export function BotaoDeFiltro({ onClick, children, ativo, tipo }: BotaoProps) {
+export function BotaoDeFiltro({ onClick, children, ativo, tipo }: BotaoDeFiltroProps) {
   return (
     <button
       type={tipo}
