@@ -13,7 +13,7 @@ export type ListaLancamentosProps = {
   deletarLancamento(id: number): void;
 };
 
-export function Lancamento({ descricao, valorEmCentavos, tipo }: Lancamento) {
+export function ItemLancamento({ descricao, valorEmCentavos, tipo }: Lancamento) {
   const valorFormatado = (valorEmCentavos / 100).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -45,7 +45,7 @@ export function ListaLancamentos({
           key={lancamento.id}
           className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 p-4"
         >
-          <Lancamento
+          <ItemLancamento
             descricao={lancamento.descricao}
             valorEmCentavos={lancamento.valorEmCentavos}
             tipo={lancamento.tipo}

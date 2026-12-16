@@ -1,7 +1,8 @@
 import { Titulo } from "../components/titulos";
 import type { LancamentosComId } from "../components/lancamentos";
-import AreaInterativa from "./area-interativa";
+import AreaInterativaLancamentos from "./area-interativa";
 import { Suspense } from "react";
+import { BotãoTentarNovamente } from "../components/botao";
 
 // API para carregar documentos
 async function buscarLancamentos() {
@@ -22,13 +23,22 @@ async function ConteudoLancamentos() {
   try {
     lancamentosIniciais = await buscarLancamentos();
   } catch {
-    return <p>Não foi possível carregar os lançamentos.</p>;
+    return (
+      <div>
+        <p>Não foi possível carregar os lançamentos.</p>;
+        <BotãoTentarNovamente tipo="button" onClick={() => buscarLancamentos}>
+          Tentar novamente
+        </BotãoTentarNovamente>
+      </div>
+    );
   }
 
-  return <AreaInterativa lancamentosIniciais={lancamentosIniciais} />;
+  return (
+    <AreaInterativaLancamentos lancamentosIniciais={lancamentosIniciais} />
+  );
 }
 
-export default function Lancamentos() {
+export default function PaginaLancamentos() {
   return (
     <div className="space-y-6">
       <Titulo name="Gestão Financeira Pessoal" />

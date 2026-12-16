@@ -1,13 +1,12 @@
+"use client";
+
 import { ReactNode } from "react";
 
 export type BotaoProps = {
   children: ReactNode;
   tipo: "submit" | "reset" | "button" | undefined;
-};
-
-export type BotaoDeFiltroProps = BotaoProps & {
-  ativo: boolean;
-  onClick: () => void;
+  ativo?: boolean;
+  onClick?: () => void;
 };
 
 export function Botao({ children, tipo }: BotaoProps) {
@@ -21,12 +20,15 @@ export function Botao({ children, tipo }: BotaoProps) {
   );
 }
 
-export function BotaoDeFiltro({
-  onClick,
-  children,
-  ativo,
-  tipo,
-}: BotaoDeFiltroProps) {
+export function BotãoTentarNovamente({ children, tipo, onClick }: BotaoProps) {
+  return (
+    <button type={tipo} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+export function BotaoDeFiltro({ onClick, children, ativo, tipo }: BotaoProps) {
   return (
     <button
       type={tipo}

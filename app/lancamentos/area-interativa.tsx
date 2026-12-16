@@ -8,7 +8,7 @@ type AreaInterativaProps = {
   lancamentosIniciais: LancamentosComId[];
 };
 
-export default function Lancamentos({
+export default function AreaInterativaLancamentos({
   lancamentosIniciais,
 }: AreaInterativaProps) {
   const descricaoRef = useRef<HTMLInputElement>(null);
