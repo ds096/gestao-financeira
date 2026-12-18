@@ -12,7 +12,7 @@ Para dinheiro, use inteiro em centavos ou `NUMERIC` com escala definida; evite p
 
 ## 3. Arquitetura e responsabilidades
 
-PostgreSQL mantém integridade e responde consultas. A aplicação continua responsável por regras de negócio e autorização. Usuário possui lançamentos e metas; o vínculo com categorias iniciais depende da decisão documentada no contexto.
+PostgreSQL mantém integridade e responde consultas. A aplicação continua responsável por regras de negócio e autorização. Usuário possui lançamentos e metas; as categorias iniciais são copiadas para cada usuário.
 
 ## 4. Decisões técnicas e trade-offs
 
@@ -55,3 +55,14 @@ Commit sugerido: `docs: modelar dados financeiros`.
 
 - [Tutorial SQL do PostgreSQL](https://www.postgresql.org/docs/current/tutorial-sql.html)
 - [Tipos numéricos](https://www.postgresql.org/docs/current/datatype-numeric.html)
+
+## 9. Decisões para a modelagem
+
+- Datas civis são armazenadas como `DATE` no PostgreSQL; o dia atual é determinado no fuso `America/Sao_Paulo`.
+- Lançamentos podem ter datas futuras.
+- O atributo `status` da categoria será um ENUM com os valores `Ativa` e `Arquivada`.
+- A chave estrangeira de lançamento para categoria deve impedir a exclusão de uma categoria referenciada, por exemplo com `ON DELETE RESTRICT`. A verificação do status é uma regra adicional; a chave estrangeira não a realiza.
+- O atributo `tipo` da categoria será um ENUM com os valores `Receita` e `Despesa`.
+- Uma categoria com lançamentos associados não pode ter seu tipo alterado.
+- Categorias sem lançamentos associados podem ser excluídas definitivamente; categorias com lançamentos associados não podem ser excluídas, mas podem ser arquivadas. O arquivamento preserva os vínculos e o histórico e impede a seleção em novos lançamentos.
+- A forma de garantir a integridade entre usuário e categoria no banco ainda está em estudo.

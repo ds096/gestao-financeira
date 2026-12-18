@@ -14,11 +14,11 @@ Formulário → action → validação → função de aplicação → Prisma �
 
 ## 4. Decisões técnicas e trade-offs
 
-Use uma action para a mutação da interface Next; um Route Handler faz sentido quando um contrato HTTP independente é necessário. Para exclusão de categoria em uso, impedir preserva histórico; arquivar adiciona flexibilidade e regras. Decida e documente antes de implementar.
+Use uma action para a mutação da interface Next; um Route Handler faz sentido quando um contrato HTTP independente é necessário. Categorias sem lançamentos associados podem ser excluídas definitivamente; categorias em uso não podem ser excluídas, mas podem ser arquivadas. O status é um ENUM com `Ativa` e `Arquivada`. O tipo é um ENUM com `Receita` e `Despesa` e não pode ser alterado enquanto houver lançamentos associados.
 
 ## 5. Implementação prática
 
-Implemente criar, listar, editar e excluir categoria, respeitando o modelo escolhido para categorias iniciais. Defina nome obrigatório, duplicidade, tratamento de vínculo e retorno de erro. Teste cadastro válido, nome vazio, duplicidade conforme sua regra e exclusão de categoria vinculada. Não exponha a aplicação desprotegida na internet.
+Implemente criar, listar, editar, excluir, arquivar e desarquivar categoria, respeitando o modelo escolhido para categorias iniciais. Defina nome obrigatório, duplicidade, tratamento de vínculo e retorno de erro. Teste cadastro válido, nome vazio, duplicidade conforme sua regra e exclusão de categoria vinculada. Não exponha a aplicação desprotegida na internet.
 
 ## 6. Desafios
 

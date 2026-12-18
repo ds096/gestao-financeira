@@ -71,11 +71,11 @@ O sistema permite registrar receitas e despesas, organizar categorias, consultar
 
 **História:** Como usuário, quero registrar receitas e despesas por categoria para acompanhar minha movimentação financeira.
 
-- Ao informar descrição, valor positivo, tipo, data válida não futura e categoria ativa compatível, o lançamento é salvo e aparece na listagem do usuário.
+- Ao informar descrição, valor positivo, tipo, data válida, inclusive futura, e categoria ativa compatível, o lançamento é salvo e aparece na listagem do usuário.
 - Descrição, valor, tipo, data e categoria são obrigatórios; observação é opcional. Entradas inválidas impedem o salvamento e recebem mensagem explicativa.
 - Receitas e despesas têm categorias distintas. A interface apresenta as categorias correspondentes ao tipo; ao trocar o tipo, limpa a seleção.
 - O servidor rejeita categoria incompatível, arquivada ou que não pertença ao usuário, mesmo que enviada diretamente na requisição.
-- Data futura é recusada considerando o dia atual em America/Sao_Paulo. A data civil é armazenada às 00:00:00.000Z e exibida preservando ano, mês e dia.
+- Datas futuras são permitidas. A data civil é armazenada como `DATE` no PostgreSQL e exibida preservando ano, mês e dia.
 - Valores são representados em centavos inteiros. Limites e normalização da entrada serão detalhados na implementação.
 
 ### 2. Editar e excluir lançamentos
@@ -92,6 +92,8 @@ O sistema permite registrar receitas e despesas, organizar categorias, consultar
 **História:** Como usuário, quero organizar minhas categorias para classificar receitas e despesas de acordo com minhas necessidades.
 
 - Cada usuário recebe uma cópia personalizável das categorias iniciais e pode criar categorias próprias de receita ou despesa.
+- O status da categoria é um ENUM com os valores `Ativa` e `Arquivada`.
+- O tipo da categoria é um ENUM com os valores `Receita` e `Despesa`. Uma categoria com lançamentos associados não pode ter seu tipo alterado.
 - Uma categoria precisa ter nome e tipo. Nome duplicado para o mesmo usuário e tipo é recusado; a comparação de nomes será detalhada depois.
 - Ao arquivar uma categoria, ela deixa de ser oferecida em novos lançamentos, mas continua visível no histórico dos lançamentos vinculados.
 - Ao desarquivar, ela volta a estar disponível para lançamentos do tipo correspondente.
@@ -133,7 +135,7 @@ O sistema permite registrar receitas e despesas, organizar categorias, consultar
 | Entidade | Atributos iniciais propostos | Relações |
 |---|---|---|
 | Usuário | identificador, e-mail e dados necessários à autenticação | Possui categorias, lançamentos e metas. |
-| Categoria | identificador, nome, tipo, estado ativo/arquivado, usuário | Pertence a um usuário; pode estar ligada a vários lançamentos. |
+| Categoria | identificador, nome, tipo (ENUM: `Receita` ou `Despesa`), status (ENUM: `Ativa` ou `Arquivada`), usuário | Pertence a um usuário; pode estar ligada a vários lançamentos. |
 | Lançamento | identificador, descrição, valor em centavos, tipo, data, observação opcional, usuário, categoria | Pertence a um usuário e referencia uma categoria compatível desse usuário. |
 | Meta | identificador, nome ou descrição do objetivo, valor alvo em centavos, prazo opcional, usuário | Pertence a um usuário e possui aportes. |
 | Aporte | identificador, valor em centavos, meta | Pertence a uma meta; o acesso é condicionado à propriedade da meta. Outros atributos serão definidos na implementação. |
