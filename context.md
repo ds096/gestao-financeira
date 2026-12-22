@@ -60,6 +60,84 @@ Desenvolver conhecimentos de frontend, backend, banco de dados e engenharia de s
 
 Usuário possui lançamentos, metas e categorias personalizadas. Cada lançamento referencia uma categoria utilizável pelo mesmo usuário. As categorias iniciais são copiadas para cada usuário. Interface e rotas Next.js chamam funções no servidor; estas validam e autorizam, aplicam regras de negócio e acessam PostgreSQL por Prisma. IDs fornecidos pelo cliente não comprovam propriedade.
 
+## Estrutura atual do banco de dados
+
+Referência para consultas futuras: PostgreSQL no Neon. O esquema abaixo reúne o SQL criado no módulo 07 e o `prisma/schema.prisma` gerado por introspecção. Não houve nova consulta ao banco para verificar alterações posteriores. Os nomes listados são nomes do PostgreSQL; os campos de relação do Prisma não são colunas adicionais. As restrições `CHECK` estão descritas a partir do SQL executado, pois não são representadas integralmente no schema do Prisma.
+
+Todos os IDs usam `BIGINT GENERATED ALWAYS AS IDENTITY` e são chaves primárias. Todos os campos são `NOT NULL`, exceto os indicados como opcionais. Valores monetários são inteiros em centavos.
+
+### Tipos ENUM
+
+| Tipo | Valores |
+| --- | --- |
+| `tipo_categoria` | `Receita`, `Despesa` |
+| `status_categoria` | `Ativa`, `Arquivada` |
+
+### `usuarios`
+
+| Coluna | Tipo | Restrições |
+| --- | --- | --- |
+| `id` | `BIGINT` | Chave primária; identidade gerada pelo banco. |
+| `email` | `TEXT` | Obrigatório e único. |
+
+Esta estrutura é inicial; os campos e mecanismos de autenticação ainda serão definidos.
+
+### `categorias`
+
+| Coluna | Tipo | Restrições |
+| --- | --- | --- |
+| `id` | `BIGINT` | Chave primária; identidade gerada pelo banco. |
+| `nome` | `TEXT` | Obrigatório; `CHECK (length(trim(nome)) > 0)`, chamado `categorias_nome_nao_vazio`. |
+| `tipo` | `tipo_categoria` | Obrigatório. |
+| `status` | `status_categoria` | Obrigatório; padrão `Ativa`. |
+| `usuario_id` | `BIGINT` | FK `categorias_usuario_fk` para `usuarios(id)`, com `ON DELETE RESTRICT`. |
+
+- `categorias_id_usuario_unico`: `UNIQUE (id, usuario_id)`, referência para a FK composta de lançamentos.
+- `categorias_nome_tipo_usuario_unico`: `UNIQUE (usuario_id, tipo, nome)`. A comparação e normalização de nomes ainda precisam ser detalhadas; a restrição atual usa o valor armazenado.
+
+### `lancamentos`
+
+| Coluna | Tipo | Restrições |
+| --- | --- | --- |
+| `id` | `BIGINT` | Chave primária; identidade gerada pelo banco. |
+| `descricao` | `TEXT` | Obrigatória; `CHECK (length(trim(descricao)) > 0)`, chamado `lancamentos_descricao_nao_vazia`. |
+| `valor_em_centavos` | `BIGINT` | Obrigatório; `CHECK (valor_em_centavos > 0)`, chamado `lancamentos_valor_positivo`. |
+| `data` | `DATE` | Obrigatória; aceita data futura. |
+| `observacao` | `TEXT` | Opcional (`NULL`). |
+| `usuario_id` | `BIGINT` | FK `lancamentos_usuario_fk` para `usuarios(id)`, com `ON DELETE RESTRICT`. |
+| `categoria_id` | `BIGINT` | Obrigatório; integra a FK composta com `usuario_id`. |
+
+- `lancamentos_categoria_usuario_fk`: `FOREIGN KEY (categoria_id, usuario_id) REFERENCES categorias(id, usuario_id) ON DELETE RESTRICT`. Garante que categoria e lançamento tenham o mesmo dono e impede excluir uma categoria referenciada.
+- Não há coluna de tipo: receita ou despesa é obtida da categoria.
+
+### `metas`
+
+| Coluna | Tipo | Restrições |
+| --- | --- | --- |
+| `id` | `BIGINT` | Chave primária; identidade gerada pelo banco. |
+| `nome` | `TEXT` | Obrigatório; `CHECK (length(trim(nome)) > 0)`, chamado `metas_nome_nao_vazio`. |
+| `valor_alvo_em_centavos` | `BIGINT` | Obrigatório; `CHECK (valor_alvo_em_centavos > 0)`, chamado `metas_valor_alvo_positivo`. |
+| `prazo` | `DATE` | Opcional (`NULL`). |
+| `usuario_id` | `BIGINT` | FK `metas_usuario_fk` para `usuarios(id)`, com `ON DELETE RESTRICT`. |
+
+### `aportes`
+
+| Coluna | Tipo | Restrições |
+| --- | --- | --- |
+| `id` | `BIGINT` | Chave primária; identidade gerada pelo banco. |
+| `valor_em_centavos` | `BIGINT` | Obrigatório; `CHECK (valor_em_centavos <> 0)`, chamado `aportes_valor_nao_zero`; aceita valores positivos e negativos. |
+| `data` | `DATE` | Obrigatória. |
+| `meta_id` | `BIGINT` | FK `aportes_meta_fk` para `metas(id)`, com `ON DELETE CASCADE`. |
+
+### Regras ainda não garantidas pelo esquema inicial
+
+- Impedir aporte futuro e saldo de aportes negativo, inclusive em alterações concorrentes.
+- Impedir alteração do tipo de uma categoria com lançamentos e novos lançamentos em categoria arquivada.
+- Autenticar e autorizar cada operação para o usuário da sessão; a FK composta não substitui autorização.
+- Garantir confirmação pela interface ao excluir metas ou ao mudar o tipo de um lançamento por troca de categoria.
+
+A data civil é `DATE` no PostgreSQL, embora o Prisma a apresente como `DateTime @db.Date`; conversões devem preservar o dia civil. As regras `CHECK` permanecem no PostgreSQL, mas exigem atenção nas migrations do Prisma, pois não são integralmente expressas no schema Prisma.
+
 ## Convenções e restrições
 
 Adotar nomes consistentes, commits claros, testes pertinentes, variáveis de ambiente e lockfile. Não versionar segredos. Conferir compatibilidade das versões ao instalar. Recorrência, contas, cartões, importação e exportação não integram o MVP; não criar tabelas ou abstrações antecipadas para elas.

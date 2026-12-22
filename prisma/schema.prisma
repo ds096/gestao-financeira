@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model aportes {
+  id                BigInt   @id @default(autoincrement())
+  valor_em_centavos BigInt
+  data              DateTime @db.Date
+  meta_id           BigInt
+  metas             metas    @relation(fields: [meta_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "aportes_meta_fk")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model categorias {
+  id          BigInt           @id @default(autoincrement())
+  nome        String
+  tipo        tipo_categoria
+  status      status_categoria @default(Ativa)
+  usuario_id  BigInt
+  usuarios    usuarios         @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "categorias_usuario_fk")
+  lancamentos lancamentos[]
+
+  @@unique([id, usuario_id], map: "categorias_id_usuario_unico")
+  @@unique([usuario_id, tipo, nome], map: "categorias_nome_tipo_usuario_unico")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model lancamentos {
+  id                BigInt     @id @default(autoincrement())
+  descricao         String
+  valor_em_centavos BigInt
+  data              DateTime   @db.Date
+  observacao        String?
+  usuario_id        BigInt
+  categoria_id      BigInt
+  categorias        categorias @relation(fields: [categoria_id, usuario_id], references: [id, usuario_id], onUpdate: NoAction, map: "lancamentos_categoria_usuario_fk")
+  usuarios          usuarios   @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "lancamentos_usuario_fk")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model metas {
+  id                     BigInt    @id @default(autoincrement())
+  nome                   String
+  valor_alvo_em_centavos BigInt
+  prazo                  DateTime? @db.Date
+  usuario_id             BigInt
+  aportes                aportes[]
+  usuarios               usuarios  @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "metas_usuario_fk")
+}
+
+model usuarios {
+  id          BigInt        @id @default(autoincrement())
+  email       String        @unique
+  categorias  categorias[]
+  lancamentos lancamentos[]
+  metas       metas[]
+}
+
+enum status_categoria {
+  Ativa
+  Arquivada
+}
+
+enum tipo_categoria {
+  Receita
+  Despesa
+}
