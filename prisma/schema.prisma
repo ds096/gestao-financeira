@@ -60,6 +60,7 @@ model usuarios {
   categorias  categorias[]
   lancamentos lancamentos[]
   metas       metas[]
+  senha_hash String?
 }
 
 enum status_categoria {
