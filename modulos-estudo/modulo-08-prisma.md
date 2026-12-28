@@ -44,3 +44,13 @@ Commit sugerido: `feat: configurar persistencia inicial`.
 
 - [Prisma e PostgreSQL em aplicação existente](https://www.prisma.io/docs/prisma-orm/quickstart/existing-app/postgresql)
 - [Migrations](https://www.prisma.io/docs/orm/migrations)
+
+## 9. Encerramento do módulo
+
+**Status: concluído para aprendizado.** O projeto usa PostgreSQL no Neon e Prisma 7. A introspecção gerou o schema a partir das tabelas existentes; uma consulta de teste acessou lançamentos e categorias. A baseline `0_init` foi registrada no banco original e executada em um banco vazio; os seis CHECK foram verificados. A comparação completa das demais restrições permanece pendente.
+
+Foi criada e aplicada a migration `adicionar_senha_hash`, com coluna opcional. O seed insere dados fictícios de usuário, categorias, lançamentos, meta e aporte; sua prevenção de duplicatas para entidades sem chave única depende de execução sequencial e da preservação dos valores de exemplo. O banco de desenvolvimento foi atualizado com as migrations. A página temporária de teste foi removida; a tela principal ainda usa dados fictícios. Lint e build passaram conforme verificação realizada durante o módulo.
+
+**Pendências para publicação:** revisar os alertas de segurança das dependências e confirmar a equivalência completa da baseline. As regras CHECK exigem SQL explícito nas migrations. A coluna de hash não implementa autenticação; até haver autenticação e autorização, usar dados fictícios. Uma falha real de conexão e a reprodução integral da estrutura não foram verificadas neste encerramento.
+
+Em produção, aplicar migrations pendentes com `prisma migrate deploy` em processo controlado, usando credenciais de produção no ambiente de implantação; testar compatibilidade entre aplicação e banco antes da publicação. Não executar seed de desenvolvimento em produção.
