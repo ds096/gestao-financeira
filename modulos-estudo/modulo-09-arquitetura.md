@@ -30,13 +30,13 @@ Escolha um caso de uso fictício de criação de categoria e separe apresentaç�
 
 **Implementação:**
 
-- [ ] Responsabilidades do caso escolhido estão identificadas.
-- [ ] Erros esperados são tratados sem mostrar detalhes internos ao usuário.
+- [x] Responsabilidades do caso escolhido estão identificadas.
+- [x] Erros esperados são tratados sem mostrar detalhes internos ao usuário.
 
 **Aprendizado:**
 
-- [ ] Explico coesão, acoplamento e motivo das camadas escolhidas.
-- [ ] Justifico uma abstração que decidi não criar.
+- [x] Explico coesão, acoplamento e motivo das camadas escolhidas.
+- [x] Justifico uma abstração que decidi não criar.
 
 Commit sugerido: `refactor: separar responsabilidades iniciais`.
 
@@ -44,3 +44,13 @@ Commit sugerido: `refactor: separar responsabilidades iniciais`.
 
 - [Camadas de apresentação, domínio e dados](https://martinfowler.com/bliki/PresentationDomainDataLayering.html)
 - [Contexto e decisões](../context.md)
+
+## 9. Decisão e resultado do módulo
+
+- **Problema:** facilitar a manutenção e a organização, deixando claras as responsabilidades do caso de criação de categoria.
+- **Alternativas:** organizar arquivos por camada ou agrupá-los por funcionalidade. Escolhemos agrupar por funcionalidade em `features/categorias`, mantendo a separação de responsabilidades dentro da pasta.
+- **Divisão:** `validacao.ts` verifica nome e tipo; `criar-categoria.ts` coordena a validação, a normalização, a chamada de persistência e o tratamento de falhas; `categorias-repositorio.ts` salva pelo Prisma. A apresentação foi identificada como responsabilidade separada, mas o formulário ainda não foi implementado.
+- **Consequências:** há mais arquivos para navegar, mas cada um possui uma responsabilidade mais clara. A separação pode facilitar uma futura migração do backend, sem torná-la automática.
+- **Abstração adiada:** não criamos interface de repositório nem injeção de dependência, pois ainda não há necessidade concreta que justifique a complexidade adicional.
+- **Verificações:** o TypeScript passou; o script rejeitou nome e tipo inválidos, criou uma categoria com nome normalizado e retornou mensagem genérica na tentativa duplicada. A indisponibilidade do banco não foi simulada.
+- **Limitação:** o exercício usa usuário fictício; autenticação e autorização no servidor serão necessárias antes de trabalhar com dados reais.

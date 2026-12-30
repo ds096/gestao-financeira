@@ -11,6 +11,7 @@ Desenvolver conhecimentos de frontend, backend, banco de dados e engenharia de s
 - Meta: acompanhamento de economia para um objetivo. Limite de gastos por categoria não está no MVP.
 - Banco de dados PostgreSQL hospedado no Neon; o SQL Editor do Neon será usado na prática de SQL.
 - Arquitetura inicial Next.js full stack; consolidação e posterior migração gradual para NestJS com finalidade pedagógica.
+- Organizar o código por funcionalidade, mantendo próximas as responsabilidades relacionadas a cada área, como categorias e lançamentos. Separar apresentação, validação, regras e persistência conforme a necessidade, sem criar abstrações ou arquivos antecipadamente.
 - Usar dados fictícios locais até que autenticação e autorização estejam prontas. Toda leitura e escrita de dados individuais deve ser autorizada no servidor.
 
 ## Decisões de planejamento — lançamentos
